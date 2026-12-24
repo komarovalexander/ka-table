@@ -1,8 +1,10 @@
 import { EditingMode, SortingMode } from '../../enums';
 import { IKaTableProps, ITableInstance, Table } from '../..';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 import axe from 'axe-core';
+import { copyCell } from '../../actionCreators';
+import { OnDispatchFunc } from '../../types';
 import { useTable } from '../../hooks/UseTable';
 
 const createData = (count: number) => Array.from({ length: count }, (_, index) => ({
@@ -10,12 +12,19 @@ const createData = (count: number) => Array.from({ length: count }, (_, index) =
 }));
 const columns = [{ key: 'name', title: 'Name' }, { key: 'city', title: 'City' }];
 type Row = ReturnType<typeof createData>[number];
+const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
 
-const setup = (tableProps: Partial<IKaTableProps<Row>> = {}) => {
+const mockClipboard = () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    return writeText;
+};
+
+const setup = (tableProps: Partial<IKaTableProps<Row>> = {}, onDispatch?: OnDispatchFunc<Row>) => {
     let table: ITableInstance<Row>;
     const props: IKaTableProps<Row> = { columns, data: createData(5), rowKeyField: 'id', ...tableProps };
     const TableWithInstance = () => {
-        table = useTable<Row>();
+        table = useTable<Row>({ onDispatch });
         return <Table table={table} {...props} />;
     };
     const result = render(<TableWithInstance />);
@@ -30,6 +39,14 @@ const setup = (tableProps: Partial<IKaTableProps<Row>> = {}) => {
 };
 
 describe('keyboardNavigation', () => {
+    afterEach(() => {
+        if (originalClipboard) {
+            Object.defineProperty(navigator, 'clipboard', originalClipboard);
+        } else {
+            Reflect.deleteProperty(navigator, 'clipboard');
+        }
+    });
+
     it('is enabled by default: the table is a grid with a single stop of Tab', () => {
         const { container } = setup();
         expect(container.querySelector('table')!.getAttribute('role')).toBe('grid');
@@ -223,10 +240,42 @@ describe('keyboardNavigation', () => {
         expect(document.activeElement!.tagName).toBe('TD');
         expect(table().props.editableCells || []).toEqual([]);
     });
+    it('copies the text shown in the focused cell by Ctrl+C and Cmd+C', () => {
+        const writeText = mockClipboard();
+        const { focusCell, press } = setup({ format: ({ value }) => <span>formatted {String(value)}</span> });
+        focusCell('formatted name 1');
+        press('c', { ctrlKey: true });
+        expect(writeText).toHaveBeenCalledWith('formatted name 1');
+        focusCell('formatted city 2');
+        press('C', { metaKey: true });
+        expect(writeText).toHaveBeenCalledWith('formatted city 2');
+        expect(writeText).toHaveBeenCalledTimes(2);
+    });
+    it('dispatches CopyCell with the cell keys and copied text', async () => {
+        mockClipboard();
+        const onDispatch = vi.fn();
+        const { focusCell, press } = setup({}, onDispatch);
+        focusCell('name 1');
+        press('c', { ctrlKey: true });
+        await waitFor(() => {
+            expect(onDispatch).toHaveBeenCalledWith(copyCell(1, 'name', 'name 1'), expect.any(Object), expect.any(Object));
+        });
+    });
+    it('keeps copying inside an editor and handles a rejected clipboard write', () => {
+        const writeText = mockClipboard().mockRejectedValue(new Error('Copying denied'));
+        const { focusCell, press } = setup({ editingMode: EditingMode.Cell });
+        focusCell('name 1');
+        press('c', { ctrlKey: true });
+        expect(writeText).toHaveBeenCalledWith('name 1');
+        press('F2');
+        expect(fireEvent.keyDown(document.activeElement!, { key: 'c', ctrlKey: true })).toBe(true);
+        expect(writeText).toHaveBeenCalledTimes(1);
+    });
     it('keeps the keys of the browser which are not used', () => {
         const { focusCell } = setup();
         focusCell('name 1');
         expect(fireEvent.keyDown(document.activeElement!, { key: 'c', ctrlKey: true })).toBe(true);
+        expect(fireEvent.keyDown(document.activeElement!, { key: 'a', ctrlKey: true })).toBe(true);
         expect(fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' })).toBe(false);
     });
     it('scrolls to the cell which is not rendered by the virtual scrolling', () => {

@@ -4,7 +4,7 @@ import { ActionType, EditingMode } from '../enums';
 import { ICellProps, IGroupRowProps } from '../props';
 import { getGroupKeyId, isGroupRow, isGroupSummaryRow } from '../Utils/GroupUtils';
 import { getNextColumnKey, getNextRowKeyValue } from '../Utils/NavigationUtils';
-import { openEditor, setFocused, updateGroupsExpanded, updatePageIndex, updateTreeGroupsExpanded } from '../actionCreators';
+import { copyCell, openEditor, setFocused, updateGroupsExpanded, updatePageIndex, updateTreeGroupsExpanded } from '../actionCreators';
 
 import { Cell } from '../Models/Cell';
 import { ITableAllProps } from '../Components/Table/Table';
@@ -104,6 +104,21 @@ export const useTableKeyboardNavigation = (props: ITableAllProps, tableData: ITa
         const column = columns.find((c) => c.key === cell.columnKey);
         if (editingMode === EditingMode.Cell && column && column.isEditable !== false) {
             dispatch(openEditor(cell.rowKeyValue, cell.columnKey));
+        }
+    };
+
+    const copyCellToClipboard = (event: KeyboardEvent<HTMLElement>, cell: Cell) => {
+        const clipboard = navigator.clipboard;
+        if (!clipboard) {
+            return;
+        }
+        const value = (event.target as HTMLElement).textContent || '';
+        event.preventDefault();
+        dispatch(copyCell(cell.rowKeyValue, cell.columnKey, value));
+        try {
+            void clipboard.writeText(value).catch(() => undefined);
+        } catch {
+            return;
         }
     };
 
@@ -239,6 +254,10 @@ export const useTableKeyboardNavigation = (props: ITableAllProps, tableData: ITa
             return;
         }
         navigation.columnKeyRef.current = cell.columnKey;
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'c') {
+            copyCellToClipboard(event, cell);
+            return;
+        }
         if (event.key === 'F2') {
             event.preventDefault();
             openCellEditor(cell);
