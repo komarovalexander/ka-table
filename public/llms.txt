@@ -2,7 +2,7 @@
 
 > Free and customizable React data grid with sorting, filtering, grouping, tree data, editing, paging, and virtual scrolling. MIT licensed; React 18 or 19 is the only peer dependency.
 
-Version: 13.0.1.
+Version: 13.1.0.
 
 ## Machine-readable documentation
 

@@ -1,6 +1,6 @@
 # ka-table
 
-> Machine-readable documentation for ka-table 13.0.1, generated from the package sources, TypeScript declarations, and JSDoc. React 18 or 19 is the only peer dependency. The package is MIT licensed.
+> Machine-readable documentation for ka-table 13.1.0, generated from the package sources, TypeScript declarations, and JSDoc. React 18 or 19 is the only peer dependency. The package is MIT licensed.
 
 Use this document together with the installed package types. The API reference and example links are also available separately at https://komarovalexander.github.io/ka-table/llms.txt.
 
@@ -135,6 +135,7 @@ This section is generated from the public TypeScript declarations. Cell values a
 - `CloseEditor = 'CloseEditor'`
 - `CloseRowEditors = 'CloseRowEditors'`
 - `ComponentDidMount = 'ComponentDidMount'`
+- `CopyCell = 'CopyCell'`
 - `DeleteRow = 'DeleteRow'`
 - `DeselectAllFilteredRows = 'DeselectAllFilteredRows'`
 - `DeselectAllRows = 'DeselectAllRows'`
@@ -1242,6 +1243,7 @@ Actions can be dispatched through a table instance, `dispatch`, or the action cr
 | `loadData()` | `'LoadData'` | Notifies grid about time to reload its data |
 | `clearSingleAction()` | `'ClearSingleAction'` | Sets singleAction as undefined |
 | `setSingleAction(singleAction: CustomAction)` | `'SetSingleAction'` | Set _singleAction_ property |
+| `copyCell(rowKeyValue: unknown, columnKey: string, value: string)` | `'CopyCell'` | Fires when the focused cell is copied by Ctrl/Cmd+C. _value_ is the text shown in the cell |
 | `clearFocused()` | `'ClearFocused'` | Sets focused as undefined |
 | `setFocused(focused: Focused)` | `'SetFocused'` | Set _focused_ property: the cell or the group row focused by a click, Tab or the keyboard navigation |
 | `moveFocusedRight(settings?: IMoveFocusedSettings)` | `'MoveFocusedRight'` | Move focused one cell right |
