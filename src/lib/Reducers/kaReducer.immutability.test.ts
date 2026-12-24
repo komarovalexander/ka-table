@@ -18,6 +18,7 @@ const actionCreatorsArgs: { [K in keyof ActionCreators]: Parameters<ActionCreato
     clearSingleAction: [[]],
     closeEditor: [[1, 'name']],
     closeRowEditors: [[1]],
+    copyCell: [[1, 'name', 'a']],
     deleteRow: [[1]],
     deselectAllFilteredRows: [[]],
     deselectAllRows: [[]],

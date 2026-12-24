@@ -1,5 +1,12 @@
 # Changelog
 
+## 13.1.0
+
+### Added
+
+- `Ctrl/Cmd+C` copies the text shown in the focused cell, including custom and JSX-formatted content. Copying inside editors keeps its native behaviour, and unavailable or denied clipboard access doesn't break the table.
+- The `CopyCell` action contains `rowKeyValue`, `columnKey` and the copied string `value`, so copying can be observed with `onDispatch` or `customReducer`.
+
 ## 13.0.1
 
 ### Added

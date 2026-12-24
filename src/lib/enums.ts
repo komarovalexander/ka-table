@@ -28,6 +28,7 @@ export enum ActionType {
     CloseEditor = 'CloseEditor',
     CloseRowEditors = 'CloseRowEditors',
     ComponentDidMount = 'ComponentDidMount',
+    CopyCell = 'CopyCell',
     DeleteRow = 'DeleteRow',
     DeselectAllFilteredRows = 'DeselectAllFilteredRows',
     DeselectAllRows = 'DeselectAllRows',

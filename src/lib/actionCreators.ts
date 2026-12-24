@@ -511,6 +511,17 @@ export const setSingleAction = (singleAction: CustomAction) => ({
 });
 
 /**
+ * Fires when the focused cell is copied by Ctrl/Cmd+C. _value_ is the text shown in the cell
+ * @group Focus
+ */
+export const copyCell = (rowKeyValue: unknown, columnKey: string, value: string) => ({
+    columnKey,
+    rowKeyValue,
+    type: ActionType.CopyCell as const,
+    value,
+});
+
+/**
  * Sets focused as undefined
  * @group Focus
  */
