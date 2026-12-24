@@ -176,8 +176,6 @@ ${section(agentNotes, 'Rules')}
 
 ${section(agentNotes, 'Imports')}
 
-${section(readme, 'Theming')}
-
 ## API reference
 
 This section is generated from the public TypeScript declarations. Cell values and row keys are \`unknown\`; narrow them or use the typed \`rowData\`. The row type is inferred from \`data\` or from \`useTable<Row>()\`.
