@@ -1,5 +1,28 @@
 # Changelog
 
+## 13.2.0
+
+### Added
+
+- Sorting by several columns: `SortingMode.Multiple` and `SortingMode.MultipleTripleState` sort the data in the table, before only the *Remote* modes kept several sorted columns. A click on a header adds its column to the sorted ones, `sortIndex` is its priority and is shown next to the arrow. In `MultipleTripleState` the third click removes the column. The `sort` comparators work for each of the columns. [Demo](https://komarovalexander.github.io/ka-table/#/sorting-modes)
+
+```tsx
+<Table
+  columns={[
+    { key: 'faculty', title: 'Faculty', sortDirection: SortDirection.Ascend, sortIndex: 1 },
+    { key: 'score', title: 'Score', sortDirection: SortDirection.Descend, sortIndex: 2 },
+  ]}
+  data={data}
+  rowKeyField='id'
+  sortingMode={SortingMode.MultipleTripleState}
+/>
+```
+
+### Fixed
+
+- `MultipleRemote` and `MultipleTripleStateRemote`: a sorted column without `sortIndex` keeps its priority when its direction changes, before it became the last one. A new sorted column is added after the other ones also when their `sortIndex` values have gaps.
+- `null` and `undefined` in the sorted column are equal: their rows keep their order, or the next sorted column orders them.
+
 ## 13.1.0
 
 ### Added

@@ -110,6 +110,8 @@ export enum SortingMode {
     SingleTripleState = 'singleTripleState',
     SingleRemote = 'singleRemote',
     SingleTripleStateRemote = 'singleTripleStateRemote',
+    Multiple = 'multiple',
+    MultipleTripleState = 'multipleTripleState',
     MultipleRemote = 'multipleRemote',
     MultipleTripleStateRemote = 'multipleTripleStateRemote',
 }

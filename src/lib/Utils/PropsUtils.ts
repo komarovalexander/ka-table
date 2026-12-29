@@ -1,6 +1,6 @@
 import { ChildAttributesItem, DispatchFunc, DraggableKind, TableAction } from '../types';
 import { getPageData, getPagesCount } from './PagingUtils';
-import { isRemoteSorting, sortColumns, sortData } from './SortUtils';
+import { isMultipleSorting, isRemoteSorting, sortColumns, sortData } from './SortUtils';
 
 import { AllHTMLAttributes, DragEvent } from 'react';
 import { ChildComponent } from '../Models/ChildComponent';
@@ -116,7 +116,7 @@ const getDataWithoutPaging =  (props: ITableProps) => {
         resultData = restoreFilteredData({ data: resultData, originalData: data, rowKeyField, treeGroupKeyField });
     }
     if (!isRemoteSorting(sortingMode)) {
-        resultData = sortData(columns, resultData, sort);
+        resultData = sortData(columns, resultData, sort, isMultipleSorting(sortingMode));
     }
     resultData = extendedSort ? extendedSort(resultData, columns) : resultData;
 

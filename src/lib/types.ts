@@ -87,7 +87,7 @@ export type FilterFunc<TData = unknown> = Bivariant<(props: { column: Column<TDa
 /**
  * Gets the comparator of the sorted column, undefined sorts it by the values. The comparator gets the values and the rows
  * (e.g. to compare by other fields) and returns a negative number, 0 or a positive number, as the one of Array.prototype.sort.
- * It sorts in the direction of the column (column.sortDirection)
+ * The table doesn't reverse it: check column.sortDirection to sort in the direction of the column
  */
 export type SortFunc<TData = unknown> = Bivariant<(props: { column: Column<TData> }) => Bivariant<(valueA: unknown, valueB: unknown, rowDataA: TData, rowDataB: TData) => number> | void>;
 export type SearchFunc<TData = unknown> = Bivariant<(props: { searchText: string, rowData: TData, column: Column<TData> }) => boolean | void>;

@@ -38,6 +38,7 @@ over what you remember: 13.0 changed the API of 12.x.
   `useTableSelector(table, (props) => props.selectedRows)` re-renders your component when the value changes.
 - `useTable({ onDispatch, customReducer })` sees every action (`action.type` is an `ActionType`).
   Data from a server: `paging.pagesCount`, the `...Remote` sorting modes, load the data in `onDispatch`.
+- Sorting by several columns: `SortingMode.MultipleTripleState`, `sortIndex` of a column is its priority; `extendedSort` isn't needed.
 - Pass `dispatch` only when the state has to live in your code (Redux, the URL): keep it as `ITableProps<Row>`
   and apply every action with `kaReducer`, `SetFocused` too, otherwise the focus doesn't move.
 - The values of the cells and the keys of the rows are `unknown`: narrow them, or read the typed `rowData`.

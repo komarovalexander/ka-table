@@ -15,7 +15,7 @@ export class MenuItem {
 }
 
 const newItems: string[] = [];
-const updateItems: string[] = ['HeaderFilterLogicDemo'];
+const updateItems: string[] = ['SortingExtendedDemo', 'SortingModesDemo'];
 
 const MenuItems: FC<{ items: MenuItem[] }> = ({ items }) => {
 

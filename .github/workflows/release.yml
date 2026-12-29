@@ -1,0 +1,107 @@
+# After a merge to master: when the version of package.json has no tag yet, creates the GitHub release with the npm package
+# attached and publishes the demo site. The package is published to npm by hand, from the file attached to the release.
+name: Release
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the tag, the release
+      pull-requests: read # the title of the release
+    outputs:
+      new: ${{ steps.version.outputs.new }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Is it a new version
+        id: version
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$version")" ]; then
+            echo "$version is already released"
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.version.outputs.new == 'true'
+        with:
+          node-version: 24
+          cache: yarn
+
+      - name: Check and build
+        if: steps.version.outputs.new == 'true'
+        run: |
+          yarn install --frozen-lockfile
+          yarn lint
+          yarn typecheck
+          yarn docs:llms:check
+          yarn test --run
+          yarn build
+          yarn run pack
+
+      - name: Create the release
+        if: steps.version.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # the section of this version in the changelog
+          awk -v v="## $VERSION" '$0 == v { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has no section $VERSION"; exit 1; }
+          printf '\n```sh\nnpm install ka-table@%s\n```\n' "$VERSION" >> notes.md
+          # the title of the merged pull request without "feat: ", the version when there is no pull request
+          # gh prints the body of an HTTP error to stdout, so its result is used only on success
+          if ! title="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].title // ""')"; then title=''; fi
+          title="$(printf '%s' "$title" | sed -E 's/^[a-z]+(\([^)]*\))?!?: *//')"
+          title="$(node -p 'const t = process.argv[1]; t.charAt(0).toUpperCase() + t.slice(1)' "${title:-$VERSION}")"
+          gh release create "$VERSION" "dist/ka-table-$VERSION.tgz" --target "$GITHUB_SHA" --title "$title" --notes-file notes.md
+
+  # a separate job: when it fails, "Re-run failed jobs" repeats only it, the release already exists then;
+  # a manual run publishes the site again
+  site:
+    needs: release
+    if: github.ref == 'refs/heads/master' && (needs.release.outputs.new == 'true' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the gh-pages branch
+      pages: write # the build of the demo site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: yarn
+
+      - name: Build
+        run: |
+          yarn install --frozen-lockfile
+          yarn build
+
+      - name: Publish the demo site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          node_modules/.bin/gh-pages -d build -r "https://github.com/$GITHUB_REPOSITORY.git" -u 'github-actions <github-actions@github.com>'
+          # a push with the token of a workflow may not start the build of the site
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

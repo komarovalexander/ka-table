@@ -106,8 +106,9 @@ export class Column<TData = unknown> {
      */
     public sortDirection?: SortDirection;
     /**
-     * The priority of the column for sorting
-     * @see {@link https://komarovalexander.github.io/ka-table/#/sorting | Sorting}
+     * The priority of the column for sorting by several columns, starts from 1. Set it when several columns are sorted initially:
+     * without it the order of the columns is the priority, and reordering them changes the sorting
+     * @see {@link https://komarovalexander.github.io/ka-table/#/sorting-modes | Sorting Modes}
      */
     public sortIndex?: number;
     /**

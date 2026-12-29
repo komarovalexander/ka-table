@@ -109,7 +109,7 @@ export interface ITableProps<TData = unknown> {
      */
     extendedFilter?: Bivariant<(data: NoInference<TData>[]) => NoInference<TData>[]>;
     /**
-     * Sorts the data instead of the default sorting
+     * Sorts the data after the default sorting: it gets the rows sorted by `sortingMode` (not sorted in the *Remote* modes)
      * @group Sorting
      * @see {@link https://komarovalexander.github.io/ka-table/#/sorting-extended | Sorting Extended}
      */
@@ -249,7 +249,7 @@ export interface ITableProps<TData = unknown> {
     singleAction?: TableAction | CustomAction;
     /**
      * Returns the comparator of the sorted column, as the one of `Array.prototype.sort`: e.g. `Intl.Collator().compare`
-     * or `(a, b) => a - b`. It sorts in the direction of the column
+     * or `(a, b) => a - b`. The table doesn't reverse it: check `column.sortDirection` to sort in the direction of the column
      * @group Sorting
      * @see {@link https://komarovalexander.github.io/ka-table/#/sorting-custom-logic | Sorting Custom Logic}
      */
@@ -260,8 +260,12 @@ export interface ITableProps<TData = unknown> {
      * *Remote* - means only grid elements are updated but data should be sorted outside of the grid.
      *
      * *TripleState* - means: "ascend - descend - no sorting"
+     *
+     * *Multiple* - means: the rows are sorted by several columns, a click on a header adds its column to the sorted ones,
+     * `sortIndex` of the column is its priority. Only the *TripleState* modes remove a column from the sorted ones by a click
      * @group Sorting
      * @see {@link https://komarovalexander.github.io/ka-table/#/sorting | Sorting Example}
+     * @see {@link https://komarovalexander.github.io/ka-table/#/sorting-modes | Sorting Modes}
      */
     sortingMode?: SortingMode;
     /**
