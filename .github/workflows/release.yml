@@ -11,21 +11,21 @@ concurrency:
   group: release
   cancel-in-progress: false
 
-permissions:
-  contents: write # the tag, the release, the gh-pages branch
-  pages: write # the build of the demo site
-  pull-requests: read # the title of the release
+permissions: {}
 
 jobs:
   release:
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # the tag, the release
+      pull-requests: read # the title of the release
     outputs:
       new: ${{ steps.version.outputs.new }}
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Is it a new version
         id: version
@@ -59,6 +59,7 @@ jobs:
       - name: Create the release
         if: steps.version.outputs.new == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           # the section of this version in the changelog
@@ -66,19 +67,25 @@ jobs:
           grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has no section $VERSION"; exit 1; }
           printf '\n```sh\nnpm install ka-table@%s\n```\n' "$VERSION" >> notes.md
           # the title of the merged pull request without "feat: ", the version when there is no pull request
-          title="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].title // ""' | sed -E 's/^[a-z]+(\([^)]*\))?!?: *//')"
+          # gh prints the body of an HTTP error to stdout, so its result is used only on success
+          if ! title="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].title // ""')"; then title=''; fi
+          title="$(printf '%s' "$title" | sed -E 's/^[a-z]+(\([^)]*\))?!?: *//')"
           title="$(node -p 'const t = process.argv[1]; t.charAt(0).toUpperCase() + t.slice(1)' "${title:-$VERSION}")"
           gh release create "$VERSION" "dist/ka-table-$VERSION.tgz" --target "$GITHUB_SHA" --title "$title" --notes-file notes.md
 
-  # a separate job: when it fails, "Re-run failed jobs" repeats only it, the release already exists then
+  # a separate job: when it fails, "Re-run failed jobs" repeats only it, the release already exists then;
+  # a manual run publishes the site again
   site:
     needs: release
-    if: needs.release.outputs.new == 'true'
+    if: needs.release.outputs.new == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
+    permissions:
+      contents: write # the gh-pages branch
+      pages: write # the build of the demo site
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -91,7 +98,10 @@ jobs:
           yarn build
 
       - name: Publish the demo site
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          node_modules/.bin/gh-pages -d build -x -r "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" -u 'github-actions <github-actions@github.com>'
+          gh auth setup-git
+          node_modules/.bin/gh-pages -d build -r "https://github.com/$GITHUB_REPOSITORY.git" -u 'github-actions <github-actions@github.com>'
           # a push with the token of a workflow may not start the build of the site
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

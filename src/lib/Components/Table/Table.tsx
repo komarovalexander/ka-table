@@ -249,7 +249,7 @@ export interface ITableProps<TData = unknown> {
     singleAction?: TableAction | CustomAction;
     /**
      * Returns the comparator of the sorted column, as the one of `Array.prototype.sort`: e.g. `Intl.Collator().compare`
-     * or `(a, b) => a - b`. It sorts in the direction of the column
+     * or `(a, b) => a - b`. The table doesn't reverse it: check `column.sortDirection` to sort in the direction of the column
      * @group Sorting
      * @see {@link https://komarovalexander.github.io/ka-table/#/sorting-custom-logic | Sorting Custom Logic}
      */
