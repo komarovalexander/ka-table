@@ -265,7 +265,7 @@ export interface ITableProps<TData = unknown> {
      * `sortIndex` of the column is its priority. Only the *TripleState* modes remove a column from the sorted ones by a click
      * @group Sorting
      * @see {@link https://komarovalexander.github.io/ka-table/#/sorting | Sorting Example}
-     * @see {@link https://komarovalexander.github.io/ka-table/#/sorting-multiple | Sorting Multiple}
+     * @see {@link https://komarovalexander.github.io/ka-table/#/sorting-modes | Sorting Modes}
      */
     sortingMode?: SortingMode;
     /**

@@ -308,7 +308,7 @@ Interface from `src/lib/Components/Table/Table.tsx`.
 | `selectedRows?` | `unknown[]` | Array of selected rows keys<br>Demo: [Selection Example](https://komarovalexander.github.io/ka-table/#/selection) |
 | `singleAction?` | `TableAction \| CustomAction` | Is dispatched only once after Table render, after this action ka-table will dispatch `'ClearSingleAction'` to set singleAction as undefined<br>Demo: [Remote Data](https://komarovalexander.github.io/ka-table/#/remote-data) |
 | `sort?` | `SortFunc<NoInference<TData>>` | Returns the comparator of the sorted column, as the one of `Array.prototype.sort`: e.g. `Intl.Collator().compare` or `(a, b) => a - b`. The table doesn't reverse it: check `column.sortDirection` to sort in the direction of the column<br>Demo: [Sorting Custom Logic](https://komarovalexander.github.io/ka-table/#/sorting-custom-logic) |
-| `sortingMode?` | `SortingMode` | Sorting mode. *Remote* - means only grid elements are updated but data should be sorted outside of the grid. *TripleState* - means: "ascend - descend - no sorting" *Multiple* - means: the rows are sorted by several columns, a click on a header adds its column to the sorted ones, `sortIndex` of the column is its priority. Only the *TripleState* modes remove a column from the sorted ones by a click<br>Demo: [Sorting Example](https://komarovalexander.github.io/ka-table/#/sorting)<br>Demo: [Sorting Multiple](https://komarovalexander.github.io/ka-table/#/sorting-multiple) |
+| `sortingMode?` | `SortingMode` | Sorting mode. *Remote* - means only grid elements are updated but data should be sorted outside of the grid. *TripleState* - means: "ascend - descend - no sorting" *Multiple* - means: the rows are sorted by several columns, a click on a header adds its column to the sorted ones, `sortIndex` of the column is its priority. Only the *TripleState* modes remove a column from the sorted ones by a click<br>Demo: [Sorting Example](https://komarovalexander.github.io/ka-table/#/sorting)<br>Demo: [Sorting Modes](https://komarovalexander.github.io/ka-table/#/sorting-modes) |
 | `treeExpandButtonColumnKey?` | `string` | Sets the column key where tree expanded button will be rendered, by default it is rendered in the first column of the table |
 | `treeGroupKeyField?` | `string` | Group key field<br>Demo: [Tree Mode](https://komarovalexander.github.io/ka-table/#/tree-mode) |
 | `treeGroupsExpanded?` | `unknown[]` | Array of ids of expanded rows, if it is `undefined` - all rows are expanded<br>Demo: [Tree Mode](https://komarovalexander.github.io/ka-table/#/tree-mode) |
@@ -369,7 +369,7 @@ Class from `src/lib/Models/Column.ts`.
 | `isSortable?` | `boolean` | Specifies can a column be sorted or not<br>Demo: [Sorting](https://komarovalexander.github.io/ka-table/#/sorting) |
 | `key` | `string` | Mandatory field, specifies unique key for the column |
 | `sortDirection?` | `SortDirection` | Sets the direction of sorting for the column<br>Demo: [Sorting](https://komarovalexander.github.io/ka-table/#/sorting) |
-| `sortIndex?` | `number` | The priority of the column for sorting by several columns, starts from 1. Set it when several columns are sorted initially: without it the order of the columns is the priority, and reordering them changes the sorting<br>Demo: [Sorting Multiple](https://komarovalexander.github.io/ka-table/#/sorting-multiple) |
+| `sortIndex?` | `number` | The priority of the column for sorting by several columns, starts from 1. Set it when several columns are sorted initially: without it the order of the columns is the priority, and reordering them changes the sorting<br>Demo: [Sorting Modes](https://komarovalexander.github.io/ka-table/#/sorting-modes) |
 | `style?` | `CSSProperties` | Sets the style options of the elements |
 | `title?` | `string` | Specifies the text of the header |
 | `visible?` | `boolean` | Shows/Hides columns |
@@ -1380,7 +1380,6 @@ Every example below links to its complete TSX source. When adapting a demo to a 
 | --- | --- | --- |
 | Sorting | [Live demo](https://komarovalexander.github.io/ka-table/#/sorting) | [TSX source](https://raw.githubusercontent.com/komarovalexander/ka-table/master/src/Demos/SortingDemo/SortingDemo.tsx) |
 | Sorting Modes | [Live demo](https://komarovalexander.github.io/ka-table/#/sorting-modes) | [TSX source](https://raw.githubusercontent.com/komarovalexander/ka-table/master/src/Demos/SortingModesDemo/SortingModesDemo.tsx) |
-| Sorting Multiple | [Live demo](https://komarovalexander.github.io/ka-table/#/sorting-multiple) | [TSX source](https://raw.githubusercontent.com/komarovalexander/ka-table/master/src/Demos/SortingMultipleDemo/SortingMultipleDemo.tsx) |
 | Sorting Logic | [Live demo](https://komarovalexander.github.io/ka-table/#/sorting-custom-logic) | [TSX source](https://raw.githubusercontent.com/komarovalexander/ka-table/master/src/Demos/SortingCustomLogicDemo/SortingCustomLogicDemo.tsx) |
 | Sorting Extended | [Live demo](https://komarovalexander.github.io/ka-table/#/sorting-extended) | [TSX source](https://raw.githubusercontent.com/komarovalexander/ka-table/master/src/Demos/SortingExtendedDemo/SortingExtendedDemo.tsx) |
 
