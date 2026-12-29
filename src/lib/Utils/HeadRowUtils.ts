@@ -28,11 +28,13 @@ export const getUpdatedSortedColumns = (
         }
 
         if (nextSortDirection){
+            const isSorted = !!curentColumn.sortDirection;
             curentColumn.sortDirection = nextSortDirection;
 
-            if (isMultipleSorting(sortingMode) && !curentColumn.sortIndex) {
-                const sortedColumns = newColumns.filter(c => c.sortDirection);
-                curentColumn.sortIndex = sortedColumns.length + 1;
+            // a column which is already sorted keeps its priority, also when it has no sortIndex
+            if (isMultipleSorting(sortingMode) && !isSorted && !curentColumn.sortIndex) {
+                // after all the sorted columns, their indexes may have gaps
+                curentColumn.sortIndex = Math.max(...newColumns.map(c => (c.sortDirection && c.sortIndex) || 0)) + 1;
             }
         } else {
             delete curentColumn.sortDirection;

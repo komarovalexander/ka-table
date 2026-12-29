@@ -14,8 +14,8 @@ export class MenuItem {
     public isActive?: boolean;
 }
 
-const newItems: string[] = [];
-const updateItems: string[] = ['HeaderFilterLogicDemo'];
+const newItems: string[] = ['SortingMultipleDemo'];
+const updateItems: string[] = ['SortingExtendedDemo', 'SortingModesDemo'];
 
 const MenuItems: FC<{ items: MenuItem[] }> = ({ items }) => {
 

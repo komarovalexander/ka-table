@@ -68,6 +68,25 @@ describe('sortUtilsClickHandler', () => {
         expect(sortedColumns).toMatchSnapshot();
     });
 
+    it('keeps the priority of a sorted column without sortIndex when its direction changes', () => {
+        const sortedColumns = getUpdatedSortedColumns(columns, 'id', SortingMode.Multiple);
+        expect(sortedColumns.map((c) => [c.sortDirection, c.sortIndex])).toEqual([
+            [SortDirection.Ascend, 1], [SortDirection.Ascend, 2], [undefined, undefined],
+        ]);
+    });
+
+    it('adds a column after the sorted ones when their indexes have gaps', () => {
+        const copyColumns = [{ ...columns[0], sortIndex: 10 }, { ...columns[1], sortIndex: 20 }, columns[2]];
+        const sortedColumns = getUpdatedSortedColumns(copyColumns, 'column2', SortingMode.Multiple);
+        expect(sortedColumns.map((c) => c.sortIndex)).toEqual([1, 2, 3]);
+    });
+
+    it('removes a column from the sorted ones by the third click in MultipleTripleState', () => {
+        const sortedColumns = getUpdatedSortedColumns(columns, 'id', SortingMode.MultipleTripleState);
+        expect(sortedColumns.map((c) => c.sortIndex)).toEqual([undefined, 1, undefined]);
+        expect(sortedColumns[0].sortDirection).toBeUndefined();
+    });
+
     describe('getColumnWithUpdatedSortDirection', () => {
         it('Descend -> Ascend', () => {
             const sortDirection = getNextSortDirection(SortDirection.Descend);

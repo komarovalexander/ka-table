@@ -106,8 +106,8 @@ export class Column<TData = unknown> {
      */
     public sortDirection?: SortDirection;
     /**
-     * The priority of the column for sorting
-     * @see {@link https://komarovalexander.github.io/ka-table/#/sorting | Sorting}
+     * The priority of the column for sorting by several columns, starts from 1
+     * @see {@link https://komarovalexander.github.io/ka-table/#/sorting-multiple | Sorting Multiple}
      */
     public sortIndex?: number;
     /**

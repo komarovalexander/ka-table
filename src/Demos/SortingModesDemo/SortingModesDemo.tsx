@@ -46,6 +46,8 @@ const SortingModesDemo = () => {
                 <option value={SortingMode.SingleTripleState}>SingleTripleState</option>
                 <option value={SortingMode.SingleRemote}>SingleRemote</option>
                 <option value={SortingMode.SingleTripleStateRemote}>SingleTripleStateRemote</option>
+                <option value={SortingMode.Multiple}>Multiple</option>
+                <option value={SortingMode.MultipleTripleState}>MultipleTripleState</option>
                 <option value={SortingMode.MultipleRemote}>MultipleRemote</option>
                 <option value={SortingMode.MultipleTripleStateRemote}>MultipleTripleStateRemote</option>
             </select>

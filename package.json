@@ -1,6 +1,6 @@
 {
   "name": "ka-table",
-  "version": "13.1.0",
+  "version": "13.2.0",
   "private": true,
   "license": "MIT",
   "repository": "github:komarovalexander/ka-table",
@@ -36,7 +36,6 @@
     "@stylistic/eslint-plugin": "^5.10.0",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.3.0",
-    "@types/lodash.orderby": "^4.6.7",
     "@types/node": "22.14.1",
     "@types/react": "19.1.2",
     "@types/react-csv": "^1.1.10",
@@ -54,7 +53,6 @@
     "jsdom": "^29.0.0",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.2",
-    "lodash.orderby": "^4.6.0",
     "lorem-ipsum": "^2.0.3",
     "react": "19.1.0",
     "react-csv": "^2.0.3",

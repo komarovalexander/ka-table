@@ -35,7 +35,7 @@ const synonyms: { [value: string]: string[] } = {
     'TabIndexDemo': ['keyboard navigation'],
     'StateStoringDemo': ['store', 'localStorage'],
     'RemoteDataEditingDemo': ['query'],
-    'SortingExtendedDemo': ['Multiple'],
+    'SortingMultipleDemo': ['several columns', 'sortIndex'],
     'ManyRowsDemo': ['odd', 'many']
 };
 

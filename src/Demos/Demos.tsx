@@ -70,6 +70,7 @@ import SortingCustomLogicDemo from './SortingCustomLogicDemo/SortingCustomLogicD
 import SortingDemo from './SortingDemo/SortingDemo';
 import SortingExtendedDemo from './SortingExtendedDemo/SortingExtendedDemo';
 import SortingModesDemo from './SortingModesDemo/SortingModesDemo';
+import SortingMultipleDemo from './SortingMultipleDemo/SortingMultipleDemo';
 import StateStoringDemo from './StateStoringDemo/StateStoringDemo';
 import SummaryDemo from './SummaryDemo/SummaryDemo';
 import TabIndexDemo from './TabIndexDemo/TabIndexDemo';
@@ -141,6 +142,7 @@ const demos: Demo[] = [
     new Demo(SelectionSingleDemo, '/selection-single', 'Selection - Single', 'SelectionSingleDemo', 'https://stackblitz.com/edit/table-selection-single-js', 'https://stackblitz.com/edit/table-selection-single-ts', 'Selection'),
     new Demo(SortingDemo, '/sorting', 'Sorting', 'SortingDemo', 'https://stackblitz.com/edit/table-sorting-js', 'https://stackblitz.com/edit/table-sorting-ts', 'Sorting'),
     new Demo(SortingModesDemo, '/sorting-modes', 'Sorting Modes', 'SortingModesDemo', 'https://stackblitz.com/edit/table-sorting-modes-js', 'https://stackblitz.com/edit/table-sorting-modes-ts', 'Sorting'),
+    new Demo(SortingMultipleDemo, '/sorting-multiple', 'Sorting Multiple', 'SortingMultipleDemo', '', 'https://stackblitz.com/edit/table-sorting-multiple-ts', 'Sorting'),
     new Demo(SortingCustomLogicDemo, '/sorting-custom-logic', 'Sorting Logic', 'SortingCustomLogicDemo', 'https://stackblitz.com/edit/table-sorting-custom-logic-js', 'https://stackblitz.com/edit/table-sorting-custom-logic-ts', 'Sorting'),
     new Demo(SortingExtendedDemo, '/sorting-extended', 'Sorting Extended', 'SortingExtendedDemo', 'https://stackblitz.com/edit/table-sorting-extended-js', 'https://stackblitz.com/edit/table-sorting-extended-ts', 'Sorting'),
     new Demo(StateStoringDemo, '/state-storing', 'State Storing', 'StateStoringDemo', 'https://stackblitz.com/edit/table-state-storing-js', 'https://stackblitz.com/edit/table-state-storing-ts', 'Miscellaneous'),

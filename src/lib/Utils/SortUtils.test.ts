@@ -9,6 +9,7 @@ import {
 } from './SortUtils';
 
 import { Column } from '../Models/Column';
+import { SortFunc } from '../types';
 
 const data = [
     { column: 1, id: 1 },
@@ -91,6 +92,68 @@ describe('sortData', () => {
     });
 });
 
+describe('sortData by several columns', () => {
+    const rows = [
+        { id: 1, team: 'b', score: 2, date: new Date(2026, 1, 1) },
+        { id: 2, team: 'A', score: 1, date: new Date(2026, 1, 2) },
+        { id: 3, team: 'B', score: 3, date: new Date(2026, 1, 1) },
+        { id: 4, team: 'a', score: 3, date: new Date(2026, 1, 2) },
+        { id: 5, team: null, score: 1, date: null },
+        { id: 6, team: undefined, score: 2, date: undefined },
+    ];
+    const getIds = (sortedColumns: Column[], isMultiple = true) => sortData(sortedColumns, rows, undefined, isMultiple).map((row) => row.id);
+
+    it('orders the equal rows by the next column, the case of the strings is ignored', () => {
+        expect(getIds([
+            { key: 'team', sortDirection: SortDirection.Ascend, sortIndex: 1 },
+            { key: 'score', sortDirection: SortDirection.Descend, sortIndex: 2 },
+        ])).toEqual([6, 5, 4, 2, 3, 1]);
+    });
+
+    it('takes the priority from sortIndex, not from the order of the columns', () => {
+        expect(getIds([
+            { key: 'team', sortDirection: SortDirection.Ascend, sortIndex: 2 },
+            { key: 'score', sortDirection: SortDirection.Descend, sortIndex: 1 },
+        ])).toEqual([4, 3, 6, 1, 5, 2]);
+    });
+
+    it('takes the priority from the order of the columns without sortIndex', () => {
+        expect(getIds([
+            { key: 'team', sortDirection: SortDirection.Descend },
+            { key: 'score', sortDirection: SortDirection.Ascend },
+        ])).toEqual([1, 3, 2, 4, 5, 6]);
+    });
+
+    it('treats the same dates as equal', () => {
+        expect(getIds([
+            { key: 'date', sortDirection: SortDirection.Descend, sortIndex: 1 },
+            { key: 'score', sortDirection: SortDirection.Descend, sortIndex: 2 },
+        ])).toEqual([4, 2, 3, 1, 6, 5]);
+    });
+
+    it('uses the custom comparator only for its column', () => {
+        const sort = vi.fn<SortFunc<typeof rows[number]>>(({ column }) => {
+            if (column.key === 'team') {
+                return (a: unknown, b: unknown) => Number(b == null) - Number(a == null);
+            }
+        });
+        const newData = sortData([
+            { key: 'team', sortDirection: SortDirection.Ascend, sortIndex: 1 },
+            { key: 'score', sortDirection: SortDirection.Ascend, sortIndex: 2 },
+        ], rows, sort, true);
+        expect(newData.map((row) => row.id)).toEqual([5, 6, 2, 1, 3, 4]);
+        expect(sort).toHaveBeenCalledTimes(2);
+    });
+
+    it('sorts by the first sorted column only in the single modes', () => {
+        const sortedColumns = [
+            { key: 'score', sortDirection: SortDirection.Ascend, sortIndex: 2 },
+            { key: 'team', sortDirection: SortDirection.Ascend, sortIndex: 1 },
+        ];
+        expect(getIds(sortedColumns, false)).toEqual([2, 5, 1, 6, 3, 4]);
+    });
+});
+
 it('isTripleStateSorting', () => {
     expect(isTripleStateSorting(SortingMode.None)).toBeFalsy();
     expect(isTripleStateSorting(SortingMode.Single)).toBeFalsy();
@@ -98,6 +161,8 @@ it('isTripleStateSorting', () => {
     expect(isTripleStateSorting(SortingMode.SingleRemote)).toBeFalsy();
     expect(isTripleStateSorting(SortingMode.SingleTripleStateRemote)).toBeTruthy();
     expect(isTripleStateSorting(SortingMode.MultipleTripleStateRemote)).toBeTruthy();
+    expect(isTripleStateSorting(SortingMode.MultipleTripleState)).toBeTruthy();
+    expect(isTripleStateSorting(SortingMode.Multiple)).toBeFalsy();
 });
 
 it('isMultipleSorting', () => {
@@ -107,6 +172,8 @@ it('isMultipleSorting', () => {
     expect(isMultipleSorting(SortingMode.SingleRemote)).toBeFalsy();
     expect(isMultipleSorting(SortingMode.SingleTripleStateRemote)).toBeFalsy();
     expect(isMultipleSorting(SortingMode.MultipleTripleStateRemote)).toBeTruthy();
+    expect(isMultipleSorting(SortingMode.MultipleTripleState)).toBeTruthy();
+    expect(isMultipleSorting(SortingMode.Multiple)).toBeTruthy();
 });
 
 it('isRemoteSorting', () => {
@@ -116,6 +183,8 @@ it('isRemoteSorting', () => {
     expect(isRemoteSorting(SortingMode.SingleRemote)).toBeTruthy();
     expect(isRemoteSorting(SortingMode.SingleTripleStateRemote)).toBeTruthy();
     expect(isRemoteSorting(SortingMode.MultipleTripleStateRemote)).toBeTruthy();
+    expect(isRemoteSorting(SortingMode.MultipleTripleState)).toBeFalsy();
+    expect(isRemoteSorting(SortingMode.Multiple)).toBeFalsy();
 });
 
 it('isSortingEnabled', () => {
