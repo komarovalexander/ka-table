@@ -1,6 +1,6 @@
 # ka-table
 
-> Machine-readable documentation for ka-table 13.1.0, generated from the package sources, TypeScript declarations, and JSDoc. React 18 or 19 is the only peer dependency. The package is MIT licensed.
+> Machine-readable documentation for ka-table 13.2.0, generated from the package sources, TypeScript declarations, and JSDoc. React 18 or 19 is the only peer dependency. The package is MIT licensed.
 
 Use this document together with the installed package types. The API reference and example links are also available separately at https://komarovalexander.github.io/ka-table/llms.txt.
 
@@ -81,6 +81,7 @@ export default OverviewDemo;
   `useTableSelector(table, (props) => props.selectedRows)` re-renders your component when the value changes.
 - `useTable({ onDispatch, customReducer })` sees every action (`action.type` is an `ActionType`).
   Data from a server: `paging.pagesCount`, the `...Remote` sorting modes, load the data in `onDispatch`.
+- Sorting by several columns: `SortingMode.MultipleTripleState`, `sortIndex` of a column is its priority; `extendedSort` isn't needed.
 - Pass `dispatch` only when the state has to live in your code (Redux, the URL): keep it as `ITableProps<Row>`
   and apply every action with `kaReducer`, `SetFocused` too, otherwise the focus doesn't move.
 - The values of the cells and the keys of the rows are `unknown`: narrow them, or read the typed `rowData`.
@@ -217,6 +218,8 @@ This section is generated from the public TypeScript declarations. Cell values a
 - `SingleTripleState = 'singleTripleState'`
 - `SingleRemote = 'singleRemote'`
 - `SingleTripleStateRemote = 'singleTripleStateRemote'`
+- `Multiple = 'multiple'`
+- `MultipleTripleState = 'multipleTripleState'`
 - `MultipleRemote = 'multipleRemote'`
 - `MultipleTripleStateRemote = 'multipleTripleStateRemote'`
 
@@ -282,7 +285,7 @@ Interface from `src/lib/Components/Table/Table.tsx`.
 | `editableCells?` | `EditableCell[]` | Array of cells currently editing<br>Demo: [Editing Example](https://komarovalexander.github.io/ka-table/#/editing) |
 | `editingMode?` | `EditingMode` | Sets the table's editing mode note: when *EditingMode.Cell* is enabled table calls *CloseEditor* action each time editor loses focus<br>Demo: [Editing Example](https://komarovalexander.github.io/ka-table/#/editing) |
 | `extendedFilter?` | `Bivariant<(data: NoInference<TData>[]) => NoInference<TData>[]>` | Adds additional filtering layer<br>Demo: [Filter Extended](https://komarovalexander.github.io/ka-table/#/filter-extended) |
-| `extendedSort?` | `Bivariant<(data: NoInference<TData>[], columns: Column<NoInference<TData>>[]) => NoInference<TData>[]>` | Sorts the data instead of the default sorting<br>Demo: [Sorting Extended](https://komarovalexander.github.io/ka-table/#/sorting-extended) |
+| `extendedSort?` | `Bivariant<(data: NoInference<TData>[], columns: Column<NoInference<TData>>[]) => NoInference<TData>[]>` | Sorts the data after the default sorting: it gets the rows sorted by `sortingMode` (not sorted in the *Remote* modes)<br>Demo: [Sorting Extended](https://komarovalexander.github.io/ka-table/#/sorting-extended) |
 | `filter?` | `FilterFunc<NoInference<TData>>` | Returns filter function |
 | `filteringMode?` | `FilteringMode` | Show filter UI elements in Table<br>Demo: [Filter Row Example](https://komarovalexander.github.io/ka-table/#/filter-row) |
 | `focused?` | `Focused` | Stores information about the currently focused element: the cell or the group row (its key) focused by the keyboard navigation<br>Demo: [Keyboard navigation](https://komarovalexander.github.io/ka-table/#/keyboard-navigation) |
@@ -304,8 +307,8 @@ Interface from `src/lib/Components/Table/Table.tsx`.
 | `searchText?` | `string` | Specifies the text for search by data: the text which the cells of the visible columns show is searched<br>Demo: [Search Example](https://komarovalexander.github.io/ka-table/#/search) |
 | `selectedRows?` | `unknown[]` | Array of selected rows keys<br>Demo: [Selection Example](https://komarovalexander.github.io/ka-table/#/selection) |
 | `singleAction?` | `TableAction \| CustomAction` | Is dispatched only once after Table render, after this action ka-table will dispatch `'ClearSingleAction'` to set singleAction as undefined<br>Demo: [Remote Data](https://komarovalexander.github.io/ka-table/#/remote-data) |
-| `sort?` | `SortFunc<NoInference<TData>>` | Returns the comparator of the sorted column, as the one of `Array.prototype.sort`: e.g. `Intl.Collator().compare` or `(a, b) => a - b`. It sorts in the direction of the column<br>Demo: [Sorting Custom Logic](https://komarovalexander.github.io/ka-table/#/sorting-custom-logic) |
-| `sortingMode?` | `SortingMode` | Sorting mode. *Remote* - means only grid elements are updated but data should be sorted outside of the grid. *TripleState* - means: "ascend - descend - no sorting"<br>Demo: [Sorting Example](https://komarovalexander.github.io/ka-table/#/sorting) |
+| `sort?` | `SortFunc<NoInference<TData>>` | Returns the comparator of the sorted column, as the one of `Array.prototype.sort`: e.g. `Intl.Collator().compare` or `(a, b) => a - b`. The table doesn't reverse it: check `column.sortDirection` to sort in the direction of the column<br>Demo: [Sorting Custom Logic](https://komarovalexander.github.io/ka-table/#/sorting-custom-logic) |
+| `sortingMode?` | `SortingMode` | Sorting mode. *Remote* - means only grid elements are updated but data should be sorted outside of the grid. *TripleState* - means: "ascend - descend - no sorting" *Multiple* - means: the rows are sorted by several columns, a click on a header adds its column to the sorted ones, `sortIndex` of the column is its priority. Only the *TripleState* modes remove a column from the sorted ones by a click<br>Demo: [Sorting Example](https://komarovalexander.github.io/ka-table/#/sorting)<br>Demo: [Sorting Modes](https://komarovalexander.github.io/ka-table/#/sorting-modes) |
 | `treeExpandButtonColumnKey?` | `string` | Sets the column key where tree expanded button will be rendered, by default it is rendered in the first column of the table |
 | `treeGroupKeyField?` | `string` | Group key field<br>Demo: [Tree Mode](https://komarovalexander.github.io/ka-table/#/tree-mode) |
 | `treeGroupsExpanded?` | `unknown[]` | Array of ids of expanded rows, if it is `undefined` - all rows are expanded<br>Demo: [Tree Mode](https://komarovalexander.github.io/ka-table/#/tree-mode) |
@@ -366,7 +369,7 @@ Class from `src/lib/Models/Column.ts`.
 | `isSortable?` | `boolean` | Specifies can a column be sorted or not<br>Demo: [Sorting](https://komarovalexander.github.io/ka-table/#/sorting) |
 | `key` | `string` | Mandatory field, specifies unique key for the column |
 | `sortDirection?` | `SortDirection` | Sets the direction of sorting for the column<br>Demo: [Sorting](https://komarovalexander.github.io/ka-table/#/sorting) |
-| `sortIndex?` | `number` | The priority of the column for sorting<br>Demo: [Sorting](https://komarovalexander.github.io/ka-table/#/sorting) |
+| `sortIndex?` | `number` | The priority of the column for sorting by several columns, starts from 1. Set it when several columns are sorted initially: without it the order of the columns is the priority, and reordering them changes the sorting<br>Demo: [Sorting Modes](https://komarovalexander.github.io/ka-table/#/sorting-modes) |
 | `style?` | `CSSProperties` | Sets the style options of the elements |
 | `title?` | `string` | Specifies the text of the header |
 | `visible?` | `boolean` | Shows/Hides columns |
