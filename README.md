@@ -9,8 +9,6 @@ Fully free React data grid: sorting, filtering, grouping, tree data, editing and
 
 [Site](https://ka-table.com) | [Demos](https://komarovalexander.github.io/ka-table/#/overview) | [Docs](https://ka-table.com/docs_get_started.html) | [Changelog](https://github.com/komarovalexander/ka-table/blob/master/CHANGELOG.md)
 
-Upgrading from 12.x? See the [migration guide](https://github.com/komarovalexander/ka-table/blob/master/MIGRATION.md).
-
 ![Table](https://komarovalexander.github.io/ka-table/static/demos-screenshots/delete-row.png)
 [Demo link](https://komarovalexander.github.io/ka-table/#/delete-row)
 
