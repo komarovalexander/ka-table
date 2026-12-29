@@ -81,7 +81,7 @@ const DemosMenu: FC<IDemosMenuProps> = ({ cases }) => {
                 clearTimeout(timeoutId);
                 timeoutId = setTimeout(() => {
                     if (searchValue) {
-                        trackEvent('type', 'search:', searchValue);
+                        trackEvent('search', { search_term: searchValue });
                     }
                 }, 600);
                 changeSearch(searchValue);

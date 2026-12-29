@@ -58,7 +58,6 @@
     "react-csv": "^2.0.3",
     "react-dom": "19.1.0",
     "react-filter-control": "^2.2.0",
-    "react-ga": "^3.3.1",
     "react-highlight": "^0.15.0",
     "react-query": "^3.39.3",
     "react-redux": "^9.2.0",
