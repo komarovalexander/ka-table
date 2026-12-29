@@ -21,7 +21,7 @@
 ### Fixed
 
 - `MultipleRemote` and `MultipleTripleStateRemote`: a sorted column without `sortIndex` keeps its priority when its direction changes, before it became the last one. A new sorted column is added after the other ones also when their `sortIndex` values have gaps.
-- Rows with `null` and `undefined` in the sorted column keep their order: these values are equal.
+- `null` and `undefined` in the sorted column are equal: their rows keep their order, or the next sorted column orders them.
 
 ## 13.1.0
 

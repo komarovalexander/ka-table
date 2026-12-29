@@ -77,7 +77,7 @@ jobs:
   # a manual run publishes the site again
   site:
     needs: release
-    if: needs.release.outputs.new == 'true' || github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/master' && (needs.release.outputs.new == 'true' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
       contents: write # the gh-pages branch
