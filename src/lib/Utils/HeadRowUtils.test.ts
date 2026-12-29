@@ -75,6 +75,10 @@ describe('sortUtilsClickHandler', () => {
         ]);
     });
 
+    it('changes nothing for an unknown column', () => {
+        expect(getUpdatedSortedColumns(columns, 'unknown', SortingMode.Multiple)).toEqual(columns);
+    });
+
     it('adds a column after the sorted ones when their indexes have gaps', () => {
         const copyColumns = [{ ...columns[0], sortIndex: 10 }, { ...columns[1], sortIndex: 20 }, columns[2]];
         const sortedColumns = getUpdatedSortedColumns(copyColumns, 'column2', SortingMode.Multiple);
