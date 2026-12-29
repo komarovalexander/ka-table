@@ -150,15 +150,6 @@ const demos: Demo[] = [
     new Demo(ValidationDemo, '/validation', 'Validation', 'ValidationDemo', 'https://stackblitz.com/edit/table-validation-js', 'https://stackblitz.com/edit/table-validation-ts', 'Editing'),
 ];
 
-const PageRoute = ({ c }: { c: DemoCase }) => {
-    const location = useLocation();
-
-    useEffect(() => {
-        trackPage(location?.pathname);
-    }, [location?.pathname]);
-    return <>{c.demoComponent()}</>;
-};
-
 const cases: DemoCase[] = demos.map((d: Demo) => {
     return ({
         demoComponent: getDemoPage(d),
@@ -169,9 +160,19 @@ const cases: DemoCase[] = demos.map((d: Demo) => {
     });
 });
 
+const PageTracker: FC = () => {
+    const { pathname } = useLocation();
+
+    useEffect(() => {
+        trackPage(pathname, cases.find((c) => c.path === pathname)?.title ?? 'Demos');
+    }, [pathname]);
+    return null;
+};
+
 const Demos: FC = () => {
     return (
         <HashRouter>
+            <PageTracker />
             <div className='demos-search-back' />
             <div className='demos'>
                 <div className='header'>
@@ -198,7 +199,7 @@ const Demos: FC = () => {
                                 <a href='https://github.com/komarovalexander'
                                     rel='noopener noreferrer'
                                     target='_blank'
-                                    onMouseDown={() => { trackEvent('click', 'developed_by', 'Alex'); }}>
+                                    onMouseDown={() => { trackEvent('developed_by', { developer: 'Alex' }); }}>
                                     <img src='static/icons/link.svg' alt='' />
                                     Developed by Alexander Komarov
                                 </a>
@@ -207,7 +208,7 @@ const Demos: FC = () => {
                                 <a href='https://www.behance.net/daryakomarova'
                                     rel='noopener noreferrer'
                                     target='_blank'
-                                    onMouseDown={() => { trackEvent('click', 'developed_by', 'Daria'); }}>
+                                    onMouseDown={() => { trackEvent('developed_by', { developer: 'Daria' }); }}>
                                     <img src='static/icons/link.svg' alt='' />
                                     UI Design by Daria Komarova
                                 </a>
@@ -218,7 +219,7 @@ const Demos: FC = () => {
                         <Routes>
                             {
                                 cases.map((c) => (
-                                    <Route key={c.name} path={c.path} element={<PageRoute c={c} />} />
+                                    <Route key={c.name} path={c.path} element={c.demoComponent()} />
                                 ))
                             }
                         </Routes>
@@ -230,7 +231,7 @@ const Demos: FC = () => {
                         if you like it - click the star in this repo: <a href='https://github.com/komarovalexander/ka-table'>https://github.com/komarovalexander/ka-table</a><br />
                         if you found any issue or have any idea what to add/improve - feel free to create an issue: <a href='https://github.com/komarovalexander/ka-table/issues'>https://github.com/komarovalexander/ka-table/issues</a><br />
                         <br />
-                        you also can reach the <a href='https://github.com/komarovalexander' onMouseDown={() => { trackEvent('click', 'developed_by', 'Alex (bottom)'); }}>developer</a> by this email: sanrkom@gmail.com
+                        you also can reach the <a href='https://github.com/komarovalexander' onMouseDown={() => { trackEvent('developed_by', { developer: 'Alex (bottom)' }); }}>developer</a> by this email: sanrkom@gmail.com
                         <br />
                         Thanks for collaboration!
                     </div>
